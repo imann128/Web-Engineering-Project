@@ -75,7 +75,7 @@ export function AppLayout() {
             render={(crumbs) => (
               <header className="topbar">
                 <BreadcrumbTrail crumbs={crumbs} />
-                <form role="search" onSubmit={onSearch} className="topbar-search">
+                <form role="search" aria-label="Search all models" onSubmit={onSearch} className="topbar-search">
                   <label htmlFor="global-search" className="sr-only">
                     Search models
                   </label>

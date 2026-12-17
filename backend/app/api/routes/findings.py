@@ -9,17 +9,18 @@ FR8: findings tracker. Two entry points for a finding:
 import uuid
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, require_roles
+from app.api.pagination import Pagination, pagination_params
 from app.db.session import get_db
 from app.models.enums import FindingStatus, RoleName
 from app.models.finding import Finding
 from app.models.model import ModelRecord
 from app.models.user import User
-from app.schemas.finding import FindingCreate, FindingOut, FindingStatusUpdate
+from app.schemas.finding import FindingCreate, FindingListOut, FindingOut, FindingStatusUpdate
 from app.services.audit import write_audit_log
 
 router = APIRouter(tags=["findings"])
@@ -83,6 +84,44 @@ def list_findings(
             select(Finding).where(Finding.model_id == model_id).order_by(Finding.created_at)
         )
     )
+
+
+@router.get("/api/findings", response_model=list[FindingListOut])
+def list_all_findings(
+    model_id: uuid.UUID | None = None,
+    status: FindingStatus | None = None,
+    mine: bool = Query(default=False, description="Only findings assigned to the caller"),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+    page: Pagination = Depends(pagination_params),
+):
+    """Portfolio-wide findings tracker (FR8), used by the Findings page and
+    the Dashboard. Filtering runs in the database, not in the browser.
+
+    Newest first, since the tracker is a work queue. Read access matches
+    the per-model list above and GET /api/models: any signed-in user.
+    """
+    stmt = (
+        select(Finding, ModelRecord.name, User.name)
+        .join(ModelRecord, ModelRecord.id == Finding.model_id)
+        .join(User, User.id == Finding.assigned_to)
+    )
+    if model_id is not None:
+        stmt = stmt.where(Finding.model_id == model_id)
+    if status is not None:
+        stmt = stmt.where(Finding.status == status)
+    if mine:
+        stmt = stmt.where(Finding.assigned_to == current_user.id)
+    stmt = stmt.order_by(Finding.created_at.desc(), Finding.id).limit(page.limit).offset(page.offset)
+
+    return [
+        FindingListOut(
+            **FindingOut.model_validate(finding).model_dump(),
+            model_name=model_name,
+            assignee_name=assignee_name,
+        )
+        for finding, model_name, assignee_name in db.execute(stmt)
+    ]
 
 
 @router.patch("/api/findings/{finding_id}/status", response_model=FindingOut)

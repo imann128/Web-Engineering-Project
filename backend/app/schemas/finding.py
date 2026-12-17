@@ -47,3 +47,12 @@ class FindingOut(BaseModel):
     resolved_at: datetime | None
 
     model_config = {"from_attributes": True, "protected_namespaces": ()}
+
+
+class FindingListOut(FindingOut):
+    """A row in the portfolio-wide findings tracker (GET /api/findings).
+    Carries the model and assignee names so the Findings and Dashboard pages
+    can render a table without one extra request per row."""
+
+    model_name: str
+    assignee_name: str

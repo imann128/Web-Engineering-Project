@@ -1,163 +1,101 @@
 # Scope cuts
 
-What this build deliberately does not do, and why, written up honestly
-rather than discovered by surprise later. This is a weekend, solo build
-against a much larger spec (see the build prompt PDF); every cut here is a
-conscious tradeoff, not a gap nobody noticed. Cross-referenced from
-`app/core/config.py`'s own docstring and from `docs/usability-notes.md`
-and `docs/load-test-results.md`, which each go into more depth on their
-own areas.
+What this build deliberately does not do, and why. Updated on
+17 December 2026 to match the code: the earlier version of this file was
+written before the second phase of work and listed several gaps that have
+since been closed (see *Closed since the first version* at the end).
+Cross-referenced from `docs/web-engineering/security.md` (*Known limits*)
+and `docs/load-test-results.md`.
 
-## Authentication & identity
+## Not built: compliance and infrastructure postures
 
-- **No SSO/SAML/OIDC, no MFA.** Plain email+password only. `users.email`
-  is kept as the single identity field specifically so an identity-provider
-  field (e.g. `sso_subject`) could be added later without a schema
-  rewrite, but nothing wires that up today.
-- **No password reset or email verification flow.** An Admin creates every
-  account (FR13); there's no self-service "forgot password."
-  Password reset (which requires reliable email delivery, see FR12
-  below) was cut together with real email/SMS notification delivery.
-- **No account lockout policy.** The login rate limiter (Weeks 11-12,
-  `app/core/rate_limit.py`) throttles brute-force attempts by IP; it does
-  not lock an account after N failures. A deliberate choice: account
-  lockout is itself a denial-of-service vector (anyone who knows a
-  victim's email can lock them out), and the IP-based throttle was judged
-  the better tradeoff for this build's scope.
-- **JWT secret has no rotation story and no secrets-manager integration.**
-  `Settings.jwt_secret_key` is a plain env var with an obviously-fake dev
-  default (`"dev-only-secret-change-me"`); there's no startup check that
-  refuses to run with that default in a non-dev environment, and no
-  documented rotation procedure.
+These are production or audit outcomes, not code. The spec (Section 4)
+says to state them as design intent, not as delivered features.
 
-## Infrastructure & deployment
+- **No SSO/SAML/OIDC (NFR5, partly).** Sign-in is email and password, with
+  optional TOTP two-factor. `users.email` stays the single identity field so
+  an identity-provider subject could be added later without a schema
+  rewrite.
+- **No certified GDPR or SOC 2 compliance (NFR7).** Design choices go in
+  the same direction (access logging, hashed passwords, HTTPS on Render,
+  no secrets in the repository), but compliance is something a third party
+  certifies, not something code can claim.
+- **No uptime target (NFR8).** Not applicable to an academic prototype on
+  a free hosting plan, which sleeps when idle.
+- **No structured logging, APM or error tracking.** Uvicorn's access log is
+  the only operational visibility.
+- **No documented backup or disaster-recovery procedure** for the database.
+- **Load testing is a smoke test.** `backend/scripts/load_test.py` runs
+  against one local server process; its numbers are not a capacity plan.
 
-- **No containerization of the app itself.** `docker-compose.yml` runs
-  Postgres only; there's no Dockerfile for the backend or frontend, no
-  multi-stage build, no image published anywhere.
-- **No CI/CD pipeline.** Tests run manually (`pytest`, `npm run build`)
-  before each commit in this build, not automatically on push/PR. No
-  coverage threshold is enforced or even measured.
-- **No HTTPS/TLS in this build's own scope**, it's assumed to run behind
-  something else (a reverse proxy, a platform's own TLS termination) in
-  any real deployment. Consequently, `SecurityHeadersMiddleware`
-  deliberately omits `Strict-Transport-Security`: shipping HSTS while the
-  app itself only ever speaks plain HTTP would be a cargo-culted header
-  with no real effect, or worse, a false signal that HTTPS is handled here
-  when it isn't.
-- **Single-process, single-worker dev server only** (`uvicorn app.main:app`,
-  no `--workers`, no gunicorn/hypercorn front end). Two direct
-  consequences, both already called out where they're implemented rather
-  than only here: the login rate limiter (`app/core/rate_limit.py`) is a
-  plain in-memory dict and does **not** coordinate across multiple worker
-  processes, so a real multi-worker or horizontally-scaled deployment needs
-  a shared store (Redis is the standard choice) or the throttle silently
-  becomes N times more permissive than configured; and the load test
-  (`docs/load-test-results.md`) measured this single-process configuration
-  only.
-- **No real load-testing infrastructure.** `backend/scripts/load_test.py`
-  is a lightweight concurrent-request script against the local dev server,
-  not k6/Locust/Gatling against a staging deployment. It caught one real
-  N+1 query bug (see that doc), which is genuinely useful, but its numbers
-  are not a production capacity plan; see the doc's own "what this is
-  and isn't" section.
-- **No structured logging, APM, or error tracking** (no Sentry-equivalent,
-  no request tracing, no log aggregation). `uvicorn`'s default access log
-  is the only operational visibility this build has.
-- **No documented backup/disaster-recovery procedure** for the Postgres
-  database.
+## Not built: authentication and accounts
 
-## FR-specific simplifications
+- **No password reset, password change or email verification.** An Admin
+  creates every account (FR13). Self-service reset needs reliable email
+  delivery, which was cut with email notifications.
+- **No account lockout.** Login is throttled per IP and per account
+  (20 attempts per minute), but an account is never locked: lockout would
+  let anyone who knows a colleague's email lock them out.
+- **Sessions are 8-hour JWTs kept in `localStorage`.** There is no token
+  revocation before expiry, no refresh token and no warning before a
+  session expires. An `httpOnly` cookie session would be stronger against
+  XSS.
+- **TOTP secrets are not encrypted at rest.**
 
-- **FR9 audit trail has no cryptographic hash-chaining**, despite
-  `audit_log.prev_hash`/`entry_hash` columns existing in the schema as
-  reserved-but-unused placeholders. Tamper-evidence today relies entirely
-  on a DB-level `BEFORE UPDATE/DELETE/TRUNCATE` trigger
-  (`app/db/append_only.sql`, empirically verified, see the Weeks 1-2 status
-  section) rather than a verifiable hash chain a third party could
-  independently check. This started as a plain `REVOKE UPDATE, DELETE`
-  grant; that turned out to have two real gaps found later in testing --
-  it never covered `TRUNCATE` at all (the app's own runtime role could
-  wipe a table in one statement), and it broke deleting any row these
-  tables reference via foreign key, since Postgres's internal FK-check row
-  locks need `UPDATE` privilege. The trigger fixes both and, unlike the
-  REVOKE, still fires even for a superuser's write -- disabling it takes an
-  explicit `ALTER TABLE ... DISABLE TRIGGER`, not just an elevated role. A
-  determined attacker with that level of access could still disable the
-  trigger and rewrite history; nothing here is a substitute for a real
-  hash chain, only a stronger baseline than before.
-- **FR10 reports are functional but plain.** The audit-package PDF and
-  portfolio-summary xlsx (ReportLab/openpyxl) have no embedded charts, no
-  organization branding/logo, and no customizable template; they're
-  fixed-layout documents, not a report-builder.
-- **FR11 regulatory mapping is static, illustrative, and hand-seeded**
-  (`scripts/seed_regulatory_mappings.py`), never a live feed from an
-  actual regulatory body, and deliberately carrying no invented clause
-  numbers. Changing it requires a code change and redeploy, not an admin
-  UI, on purpose (see the README's own design-decision note on why there's
-  no write endpoint for this resource).
-- **FR12 notifications are in-app only.** No email, SMS, or Slack
-  delivery; a user who isn't actively looking at the (currently
-  nonexistent, see below) notifications UI has no way to be alerted.
-- **FR6/FR7: only PSI gets a system-wide default drift threshold.**
-  AUC/GINI/KS/BACKTEST alert only once MRM Committee sets a threshold
-  manually. This one is per the spec's own instruction, not a cut made
-  under time pressure, flagged here anyway since it's easy to mistake for
-  an oversight.
-- **FR3 tiering has no automated risk-scoring formula**, entirely a
-  manual MRM Committee judgment call with a mandatory logged rationale.
-  Also per the spec, not a shortcut.
-- **No file-upload virus/malware scanning.** FR5's document changelog
-  handles metadata and text content; nothing in this build scans an
-  uploaded binary for malicious content before storage.
-- **No multi-tenancy.** Single organization only; there's no
-  organization/tenant boundary anywhere in the schema.
-- **No internationalization.** UI text and generated reports are English
-  only.
+## Simplified on purpose (per the spec)
 
-## Frontend (see `docs/usability-notes.md` for the full walkthrough)
+- **FR3 tiering** is a manual MRM Committee decision with a mandatory
+  logged rationale, not a scoring formula: the SRS gives no criteria a
+  formula could honestly encode.
+- **FR5 documents** use an append-only version history (who uploaded what,
+  when), not diffing or rollback.
+- **FR6/FR7 thresholds:** only PSI has a system-wide default (0.2, a common
+  rule of thumb, changeable by an Admin). AUC, Gini, KS and backtest alert
+  only once the MRM Committee sets a threshold for a model. Values are
+  placeholders pending real calibration, not regulatory figures.
+- **FR11 regulatory mapping** is a static, hand-seeded, illustrative table
+  with no invented clause numbers, labelled as unverified. Changing it is a
+  code change, on purpose.
+- **FR12 notifications are in-app only.** No email, SMS or chat delivery.
+- **FR10 reports** have a fixed layout: no charts, branding or templates.
 
-- **No frontend UI for FR12 notifications, FR13 admin, or FR10 report
-  downloads.** All three are fully functional via the API (and
-  exercisable through `/docs`), but nothing in the actual app surfaces
-  them, the single biggest usability gap found this weekend, since it
-  undermines FR12's whole point for anyone not calling the API directly.
-- **No model list search, filter, or "assigned to me" view.** Every role
-  sees the identical flat list of every model.
-- **No pagination UI**, despite the backend now paginating
-  (Weeks 11-12 NFR hardening): `GET /api/models` caps at 100 rows by
-  default and the frontend has no way to request page 2. Invisible at
-  today's data volume, a real gap the moment a portfolio exceeds 100
-  models.
-- **No findings creation/editing UI**: FR8's tracker is read-only from
-  the frontend.
-- **No confirmation dialog before irreversible workflow actions** (Raise
-  Challenge, Sign Off); the audit trail records everything, but a misclick
-  still fires a real transition.
-- **No session-expiry warning or token refresh.** The JWT expires after 8
-  hours; a user mid-note who hits an expired token is redirected to login
-  and loses unsaved text in the workflow note field.
-- **No automated frontend test suite.** No Vitest/React Testing
-  Library/Playwright tests are committed; verification this weekend was
-  manual (build + live-server screenshots), which is not a substitute for
-  a real regression suite.
-- **No accessibility audit.** Color/contrast wasn't run through a formal
-  WCAG check; keyboard-only navigation and screen-reader support were not
-  systematically verified.
-- **Recharts pulled the frontend bundle past 500KB** (the build's own
-  warning); no code-splitting was set up to address it. Not a
-  functional problem at this scale, but a real first-load cost that would
-  be worth addressing before a real deployment.
+## Smaller gaps
 
-## What was not cut
+- **No virus scanning of uploads.** Uploads are limited by type and size
+  (10 MB) and filenames are sanitised, but file contents are not scanned.
+- **The audit hash chain cannot detect removal of the newest entries**, and
+  a database owner could disable the append-only triggers. The chain and
+  triggers make tampering visible or difficult, not impossible.
+- **Broad read access.** Every signed-in user can read all models and the
+  audit log; write actions are what the roles restrict.
+- **No pagination controls on the Models, Findings and Dashboard pages.**
+  The API paginates every list (default 100, maximum 500 rows) and the
+  Audit log page pages through results, but the other pages request one
+  large page (up to 500 rows). Fine at demo scale; a real portfolio would
+  need a *Load more* control.
+- **No multi-tenancy** (one organisation only) and **no translations**
+  (English only).
+- **Uploaded documents on Render's free plan are lost on redeploy**
+  (database data is kept), because the free plan has no persistent disk.
 
-Worth stating plainly, since a list of cuts can read as more damning than
-it is: FR1 (auth/RBAC), FR4 (validation workflow state machine), FR9
-(audit trail with real DB-level append-only enforcement), FR6/FR7 (metrics
-+ drift alerting, correctness-proven against hand-computed ground truth),
-and FR2/FR3/FR5/FR8/FR10/FR11/FR12/FR13 are all functionally complete
-per the spec's own definition of each, backed by 78 passing tests against
-a real (not mocked) Postgres instance. The cuts above are the honest
-remainder: real gaps, sized and named rather than glossed over, not a
-sign the core platform is unfinished.
-</content>
+## Closed since the first version
+
+Listed so the history stays honest: the first version of this file said
+these were missing, and they now exist.
+
+| Was listed as missing | Now |
+|---|---|
+| MFA | Optional TOTP two-factor with recovery codes (`app/core/mfa.py`) |
+| Containerisation | `backend/Dockerfile`, `frontend/Dockerfile`, full `docker-compose.yml` |
+| CI/CD | GitHub Actions on every push and PR; Render Blueprint deployment |
+| HTTPS / HSTS | HTTPS on Render; HSTS sent when the request arrived over HTTPS |
+| Hash-chained audit log | `prev_hash`/`entry_hash` on every entry, `scripts/verify_audit_chain.py` |
+| Rate limit only in memory, single worker | Stored in PostgreSQL, shared across worker processes |
+| JWT secret with a weak default | No default; at least 32 characters; the example placeholder is refused |
+| No UI for notifications, admin and reports | Notification menu, Admin page, Reports page |
+| No search, filter or "assigned to me" | Database-driven search, filters and sorting on Models; status, model and "only mine" filters on Findings |
+| No UI for creating findings | Findings can be raised and moved through their statuses from the UI |
+| No confirmation before workflow actions | Every workflow action opens a confirmation dialog |
+| No front-end tests | 35 component tests (Vitest), 36 end-to-end browser flows (Playwright) |
+| No accessibility audit | axe-core audit of 14 pages (0 violations) and a responsive sweep at three widths; Lighthouse Accessibility 100 |
+| Large chart-library bundle | Charts are plain SVG; no chart library in the bundle |

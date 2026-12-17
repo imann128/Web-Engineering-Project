@@ -184,6 +184,20 @@ def _make_table(rows: list[list[str]], col_widths: list[float]) -> Table:
     return table
 
 
+def _force_text_cells(ws) -> None:
+    """Spreadsheet formula injection: openpyxl stores any string that starts
+    with "=" as a live formula, so a model (or user) named
+    '=HYPERLINK("http://evil.example","Click")' became a clickable formula in
+    the export, run by whoever opens the file. Every user-entered value is
+    meant as text, so any cell that openpyxl typed as a formula is turned
+    back into a plain string. Excel then shows the text and runs nothing.
+    (Strings starting with +, - or @ are already stored as text by openpyxl.)"""
+    for row in ws.iter_rows():
+        for cell in row:
+            if cell.data_type == "f":
+                cell.data_type = "s"
+
+
 def generate_portfolio_summary_xlsx(db: Session) -> bytes:
     wb = Workbook()
     ws = wb.active
@@ -228,6 +242,8 @@ def generate_portfolio_summary_xlsx(db: Session) -> bytes:
                 model.updated_at.replace(tzinfo=None),
             ]
         )
+
+    _force_text_cells(ws)
 
     for col_idx, header in enumerate(headers, start=1):
         ws.column_dimensions[get_column_letter(col_idx)].width = max(14, len(header) + 2)

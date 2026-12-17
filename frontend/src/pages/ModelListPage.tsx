@@ -145,7 +145,7 @@ export function ModelListPage() {
           Only a <strong>Model Owner</strong> can register models.
         </p>
       )}
-      <div className="filters" role="search">
+      <div className="filters" role="search" aria-label="Filter the model inventory">
         <label htmlFor="f-q" className="sr-only">Search by name, purpose or owner</label>
         <input id="f-q" type="search" placeholder="Search by name, purpose or owner" value={query} onChange={(e) => setQuery(e.target.value)} />
         <label htmlFor="f-status" className="sr-only">Filter by status</label>

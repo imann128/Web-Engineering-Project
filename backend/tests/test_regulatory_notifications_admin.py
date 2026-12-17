@@ -112,7 +112,10 @@ def test_admin_can_list_and_reassign_roles(client, make_user, admin_token):
     )
     admin_headers = {"Authorization": f"Bearer {r.json()['access_token']}"}
 
-    r = client.get("/api/admin/users", headers=admin_headers)
+    # The list is paginated oldest-first (default limit 100) and every test
+    # in the session adds users, so ask for the largest page: with the
+    # default, the newly made user fell off page one once the suite grew.
+    r = client.get("/api/admin/users", params={"limit": 500}, headers=admin_headers)
     assert r.status_code == 200
     assert any(u["id"] == target["id"] for u in r.json())
 

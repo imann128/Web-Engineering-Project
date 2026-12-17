@@ -312,8 +312,8 @@ The last four share `SEED_DEMO_PASSWORD`. No password is stored in the repositor
 ## Testing
 
 ```bash
-cd backend && pytest                                  # 129 tests
-cd frontend && npm test                               # 15 component tests
+cd backend && pytest                                  # 116 tests
+cd frontend && npm test                               # 35 component tests
 cd frontend && npm run lint && npm run build
 ```
 
@@ -326,6 +326,11 @@ npm run e2e                           # second terminal, with SEED_* passwords s
 ```
 
 The API must allow the preview origin: `CORS_ALLOWED_ORIGINS=http://127.0.0.1:4173`.
+Build the front end with `VITE_API_BASE_URL=http://127.0.0.1:8000/api` so the preview can reach it.
+
+With the same setup running, `npm run e2e:a11y` checks every page at 1440, 768 and 390 px (overflow, console errors, WCAG A/AA), and `npm run audit:a11y` runs axe-core on 14 pages.
+
+The full test table, bug list and results are in [docs/web-engineering/testing.md](docs/web-engineering/testing.md).
 
 ---
 
@@ -351,7 +356,8 @@ frontend/
     pages/        application and public pages
     styles/       modelguard.css
   e2e/            Playwright flows
-docs/             workflow rules, scope decisions, test notes
+docs/             workflow rules, scope decisions, test notes, development history
+  web-engineering/  CS344 evidence: architecture, HTTP examples, security, testing, performance, deployment
 ```
 
 ---
