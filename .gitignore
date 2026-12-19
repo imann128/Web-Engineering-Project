@@ -13,3 +13,8 @@ frontend/dist/
 .write_test.tmp
 
 _to_delete/
+
+docs/scope-cuts.md
+docs/web-engineering/README.md
+docs/usability-notes.md
+docs/ModelGuard - Build Prompt & Implementation Spec.pdf
