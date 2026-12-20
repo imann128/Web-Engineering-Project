@@ -68,6 +68,20 @@ def test_finding_status_update_restricted_to_assignee_or_creator(client, make_us
         json={"status": "resolved"},
         headers=owner["headers"],
     )
+    assert r.status_code == 403  # the assignee cannot close their own finding
+
+    r = client.patch(
+        f"/api/findings/{finding_id}/status",
+        json={"status": "in_remediation"},
+        headers=owner["headers"],
+    )
+    assert r.status_code == 200
+
+    r = client.patch(
+        f"/api/findings/{finding_id}/status",
+        json={"status": "resolved"},
+        headers=validator["headers"],
+    )
     assert r.status_code == 200
     assert r.json()["status"] == "resolved"
     assert r.json()["resolved_at"] is not None
@@ -101,3 +115,21 @@ def test_document_upload_and_append_only_history(client, make_user):
     assert r.status_code == 200
     docs = r.json()
     assert len(docs) == 2
+
+
+def test_auditor_cannot_upload_documents(client, make_user):
+    """FR11's own regulatory mapping claims a 'Read-only Auditor role' --
+    that was false until this endpoint got a role check (previously any
+    authenticated user, including an auditor-only account, could write a
+    new document version). Locks the fix in so it can't silently regress."""
+    owner = make_user(["model_owner"])
+    auditor = make_user(["auditor"])
+    model = register_model(client, owner)
+
+    r = client.post(
+        f"/api/models/{model['id']}/documents",
+        files={"file": ("model_card.md", b"# Model Card", "text/markdown")},
+        data={"version_note": "should be rejected"},
+        headers=auditor["headers"],
+    )
+    assert r.status_code == 403

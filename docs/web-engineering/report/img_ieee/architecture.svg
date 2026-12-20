@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 560" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <title>ModelGuard architecture</title>
+  <rect width="1100" height="560" fill="#f7f2e0"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#5b0015"/></marker>
+  </defs>
+  <text x="550" y="38" text-anchor="middle" font-family="Lora, Georgia, serif" font-size="24" font-weight="600" fill="#5b0015">ModelGuard: client, server, database</text>
+
+  <!-- Client -->
+  <rect x="30" y="80" width="250" height="400" rx="14" fill="#fcf9ef" stroke="#5b0015" stroke-width="1.5"/>
+  <text x="155" y="110" text-anchor="middle" font-size="16" font-weight="700" fill="#5b0015">Browser (client)</text>
+  <text x="155" y="134" text-anchor="middle" font-size="13" fill="#6e4a52">React 19 + TypeScript SPA</text>
+  <g font-size="13" fill="#5b0015">
+    <rect x="50" y="152" width="210" height="58" rx="8" fill="#fff" stroke="#c9a9b1"/>
+    <text x="64" y="176">Public pages</text><text x="64" y="196" fill="#6e4a52" font-size="12">Home, Platform, About, Contact</text>
+    <rect x="50" y="222" width="210" height="58" rx="8" fill="#fff" stroke="#c9a9b1"/>
+    <text x="64" y="246">App pages (code-split)</text><text x="64" y="266" fill="#6e4a52" font-size="12">Dashboard, Models, Findings...</text>
+    <rect x="50" y="292" width="210" height="58" rx="8" fill="#fff" stroke="#c9a9b1"/>
+    <text x="64" y="316">api/client.ts (axios)</text><text x="64" y="336" fill="#6e4a52" font-size="12">adds Bearer JWT, maps errors</text>
+    <rect x="50" y="362" width="210" height="58" rx="8" fill="#fff" stroke="#c9a9b1"/>
+    <text x="64" y="386">localStorage</text><text x="64" y="406" fill="#6e4a52" font-size="12">mg_token (JWT, 8 h expiry)</text>
+  </g>
+  <text x="155" y="458" text-anchor="middle" font-size="12" fill="#6e4a52">Authenticator app (TOTP) on phone</text>
+
+  <!-- Web server -->
+  <rect x="330" y="150" width="200" height="200" rx="14" fill="#fcf9ef" stroke="#5b0015" stroke-width="1.5"/>
+  <text x="430" y="180" text-anchor="middle" font-size="16" font-weight="700" fill="#5b0015">Web server</text>
+  <text x="430" y="204" text-anchor="middle" font-size="12.5" fill="#6e4a52">nginx (Docker) or</text>
+  <text x="430" y="222" text-anchor="middle" font-size="12.5" fill="#6e4a52">Vite dev server (local)</text>
+  <text x="430" y="256" text-anchor="middle" font-size="13" fill="#5b0015">serves built HTML/CSS/JS</text>
+  <text x="430" y="278" text-anchor="middle" font-size="13" fill="#5b0015">proxies /api/* to FastAPI</text>
+  <text x="430" y="300" text-anchor="middle" font-size="13" fill="#5b0015">SPA fallback to index.html</text>
+  <text x="430" y="330" text-anchor="middle" font-size="12" fill="#6e4a52">HTTPS terminates here in prod</text>
+
+  <!-- API -->
+  <rect x="580" y="80" width="260" height="400" rx="14" fill="#fcf9ef" stroke="#5b0015" stroke-width="1.5"/>
+  <text x="710" y="110" text-anchor="middle" font-size="16" font-weight="700" fill="#5b0015">FastAPI application</text>
+  <text x="710" y="134" text-anchor="middle" font-size="13" fill="#6e4a52">Python 3.11, Uvicorn, Pydantic v2</text>
+  <g font-size="13" fill="#5b0015">
+    <rect x="600" y="152" width="220" height="50" rx="8" fill="#fff" stroke="#c9a9b1"/>
+    <text x="614" y="174">Middleware</text><text x="614" y="192" fill="#6e4a52" font-size="12">CORS allow-list, security headers</text>
+    <rect x="600" y="212" width="220" height="50" rx="8" fill="#fff" stroke="#c9a9b1"/>
+    <text x="614" y="234">Routers (13) + schemas</text><text x="614" y="252" fill="#6e4a52" font-size="12">request validation (Pydantic)</text>
+    <rect x="600" y="272" width="220" height="50" rx="8" fill="#fff" stroke="#c9a9b1"/>
+    <text x="614" y="294">deps.py: JWT + RBAC</text><text x="614" y="312" fill="#6e4a52" font-size="12">require_roles(...) per route</text>
+    <rect x="600" y="332" width="220" height="50" rx="8" fill="#fff" stroke="#c9a9b1"/>
+    <text x="614" y="354">Services</text><text x="614" y="372" fill="#6e4a52" font-size="12">workflow, metrics, drift, audit, reports</text>
+    <rect x="600" y="392" width="220" height="50" rx="8" fill="#fff" stroke="#c9a9b1"/>
+    <text x="614" y="414">SQLAlchemy 2 ORM</text><text x="614" y="432" fill="#6e4a52" font-size="12">bound parameters only</text>
+  </g>
+
+  <!-- DB -->
+  <rect x="890" y="80" width="185" height="280" rx="14" fill="#5b0015"/>
+  <text x="982" y="112" text-anchor="middle" font-size="16" font-weight="700" fill="#f7f2e0">PostgreSQL 16</text>
+  <g font-size="12" fill="#f7f2e0">
+    <text x="906" y="140">users, roles, user_roles</text>
+    <text x="906" y="160">models</text>
+    <text x="906" y="180">workflow_transitions</text>
+    <text x="906" y="200">findings, documents</text>
+    <text x="906" y="220">metrics, drift_thresholds</text>
+    <text x="906" y="240">audit_log (hash-chained)</text>
+    <text x="906" y="260">notifications</text>
+    <text x="906" y="280">contact_requests</text>
+    <text x="906" y="300">regulatory_mappings</text>
+    <text x="906" y="320">system_settings</text>
+    <text x="906" y="340" fill="#80aee8">append-only triggers</text>
+  </g>
+  <rect x="890" y="384" width="185" height="96" rx="14" fill="#fcf9ef" stroke="#5b0015" stroke-width="1.5"/>
+  <text x="982" y="412" text-anchor="middle" font-size="15" font-weight="700" fill="#5b0015">File storage</text>
+  <text x="982" y="436" text-anchor="middle" font-size="12" fill="#6e4a52">backend/storage/documents</text>
+  <text x="982" y="456" text-anchor="middle" font-size="12" fill="#6e4a52">uploaded model documents</text>
+
+  <!-- arrows -->
+  <line x1="280" y1="230" x2="328" y2="230" stroke="#5b0015" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="328" y1="270" x2="282" y2="270" stroke="#5b0015" stroke-width="2" marker-end="url(#a)"/>
+  <text x="304" y="222" text-anchor="middle" font-size="11" fill="#2f5f8f">HTTPS</text>
+  <line x1="530" y1="230" x2="578" y2="230" stroke="#5b0015" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="578" y1="270" x2="532" y2="270" stroke="#5b0015" stroke-width="2" marker-end="url(#a)"/>
+  <text x="554" y="222" text-anchor="middle" font-size="11" fill="#2f5f8f">HTTP/JSON</text>
+  <line x1="840" y1="215" x2="888" y2="215" stroke="#5b0015" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="888" y1="250" x2="842" y2="250" stroke="#5b0015" stroke-width="2" marker-end="url(#a)"/>
+  <text x="864" y="207" text-anchor="middle" font-size="11" fill="#2f5f8f">SQL</text>
+  <line x1="840" y1="430" x2="888" y2="430" stroke="#5b0015" stroke-width="2" marker-end="url(#a)"/>
+
+  <text x="550" y="530" text-anchor="middle" font-size="12.5" fill="#6e4a52">No third-party runtime services: fonts and images are self-hosted. CI runs on GitHub Actions; Docker Compose runs db + backend + frontend.</text>
+</svg>

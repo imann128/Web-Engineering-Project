@@ -312,7 +312,7 @@ The last four share `SEED_DEMO_PASSWORD`. No password is stored in the repositor
 ## Testing
 
 ```bash
-cd backend && pytest                                  # 116 tests
+cd backend && pytest                                  # 148 tests
 cd frontend && npm test                               # 35 component tests
 cd frontend && npm run lint && npm run build
 ```

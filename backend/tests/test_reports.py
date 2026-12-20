@@ -95,3 +95,43 @@ def test_portfolio_summary_reflects_open_findings_count(client, make_user):
             break
     else:
         raise AssertionError("Model not found in portfolio summary")
+
+
+def test_portfolio_summary_survives_control_characters_in_a_name(client, make_user):
+    """openpyxl refuses control characters, so one bad name used to turn the
+    export into a 500 for everyone."""
+    owner = make_user(["model_owner"])
+    register_model(client, owner, name="Control\x0bChar Model")
+
+    r = client.get("/api/reports/portfolio-summary", headers=owner["headers"])
+    assert r.status_code == 200
+
+
+def test_audit_package_covers_findings_and_fits_the_longest_one(client, make_user, monkeypatch):
+    """The audit trail section includes actions on the model's findings, and a
+    finding at the length limit (taller than one page) still renders."""
+    from app.services import reports
+
+    tables = []
+    original = reports._make_table
+
+    def spy(rows, col_widths):
+        tables.append(rows)
+        return original(rows, col_widths)
+
+    monkeypatch.setattr(reports, "_make_table", spy)
+    owner = make_user(["model_owner"])
+    validator = make_user(["validator"])
+    model = register_model(client, owner, name="Long Finding Model")
+    r = client.post(
+        f"/api/models/{model['id']}/findings",
+        json={"description": ("long text " * 500).strip(), "assigned_to": owner["id"]},
+        headers=validator["headers"],
+    )
+    assert r.status_code == 201
+
+    r = client.get(f"/api/models/{model['id']}/reports/audit-package", headers=owner["headers"])
+    assert r.status_code == 200
+    assert r.content.startswith(b"%PDF")
+    audit_rows = next(rows for rows in tables if rows[0] == ["When", "Action", "Actor"])
+    assert "create_finding" in [row[1] for row in audit_rows]

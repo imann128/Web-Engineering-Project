@@ -1,0 +1,182 @@
+[
+ {
+  "id": "T1",
+  "name": "Public pages and navigation links work",
+  "result": "Pass"
+ },
+ {
+  "id": "T2",
+  "name": "Contact form rejects empty submission with field errors",
+  "result": "Pass"
+ },
+ {
+  "id": "T3",
+  "name": "Contact form stores a valid request",
+  "result": "Pass"
+ },
+ {
+  "id": "T4",
+  "name": "Wrong password shows an inline error",
+  "result": "Pass"
+ },
+ {
+  "id": "T5",
+  "name": "Signed-out visit to an app page redirects to sign in",
+  "result": "Pass"
+ },
+ {
+  "id": "T6",
+  "name": "Register model: server-side validation message shown",
+  "result": "Pass"
+ },
+ {
+  "id": "T7",
+  "name": "Model Owner registers a model (stored in DB)",
+  "result": "Pass"
+ },
+ {
+  "id": "T8",
+  "name": "Owner cannot start review on own model (button disabled with reason)",
+  "result": "Pass"
+ },
+ {
+  "id": "T22",
+  "name": "FR2 Owner edits model details (validated, audited)",
+  "result": "Pass"
+ },
+ {
+  "id": "T23",
+  "name": "FR5 Upload a document version, reject a disallowed type, download",
+  "result": "Pass"
+ },
+ {
+  "id": "T9",
+  "name": "Inventory search runs on the server and finds the new model",
+  "result": "Pass"
+ },
+ {
+  "id": "T10",
+  "name": "Validator starts review",
+  "result": "Pass"
+ },
+ {
+  "id": "T11",
+  "name": "Challenge requires a reason (required-field validation)",
+  "result": "Pass"
+ },
+ {
+  "id": "T24",
+  "name": "FR12 Owner gets an in-app notification for the challenge and it opens the model",
+  "result": "Pass"
+ },
+ {
+  "id": "T12",
+  "name": "Owner sees the challenge as a finding and responds",
+  "result": "Pass"
+ },
+ {
+  "id": "T13",
+  "name": "MRM Committee assigns tier with rationale",
+  "result": "Pass"
+ },
+ {
+  "id": "T14",
+  "name": "MRM Committee signs off",
+  "result": "Pass"
+ },
+ {
+  "id": "T15",
+  "name": "Audit trail shows every step of the workflow",
+  "result": "Pass"
+ },
+ {
+  "id": "T16",
+  "name": "Audit package PDF downloads and is logged",
+  "result": "Pass"
+ },
+ {
+  "id": "T17",
+  "name": "Findings tracker filters by status (server query)",
+  "result": "Pass"
+ },
+ {
+  "id": "T18",
+  "name": "Audit log page filters by action type",
+  "result": "Pass"
+ },
+ {
+  "id": "T25",
+  "name": "FR6 Monitoring chart shows each metric over time",
+  "result": "Pass"
+ },
+ {
+  "id": "T26",
+  "name": "FR7 Drift alert shown where PSI breaches the threshold (model page, inventory, dashboard)",
+  "result": "Pass"
+ },
+ {
+  "id": "T27",
+  "name": "FR7 MRM Committee sets a model-specific threshold; alert clears",
+  "result": "Pass"
+ },
+ {
+  "id": "T28",
+  "name": "FR10 Portfolio summary Excel export downloads",
+  "result": "Pass"
+ },
+ {
+  "id": "T29",
+  "name": "FR11 Regulatory reference lists mappings and filters by guidance",
+  "result": "Pass"
+ },
+ {
+  "id": "T19",
+  "name": "Auditor is read-only (no workflow buttons enabled, no upload)",
+  "result": "Pass"
+ },
+ {
+  "id": "T20",
+  "name": "Admin sees the stored demo request and marks it handled",
+  "result": "Pass"
+ },
+ {
+  "id": "T21",
+  "name": "Admin grants a role (CRUD on user roles)",
+  "result": "Pass"
+ },
+ {
+  "id": "T30",
+  "name": "FR13 Admin adds a user (server validation shown, then created)",
+  "result": "Pass"
+ },
+ {
+  "id": "T31",
+  "name": "FR13 Admin changes the default PSI threshold (validated)",
+  "result": "Pass"
+ },
+ {
+  "id": "T32",
+  "name": "FR1/NFR5 User turns on two-factor sign-in (TOTP)",
+  "result": "Pass"
+ },
+ {
+  "id": "T33",
+  "name": "FR1/NFR5 Sign-in now needs the code; a wrong code is rejected",
+  "result": "Pass"
+ },
+ {
+  "id": "T34",
+  "name": "Responsive: mobile menu opens and navigates",
+  "result": "Pass"
+ },
+ {
+  "id": "T35",
+  "name": "Keyboard: skip link, focusable controls, dialog closes with Escape and returns focus",
+  "result": "Pass"
+ },
+ {
+  "id": "T36",
+  "name": "All links on every public and app page work (no broken links)",
+  "result": "Pass"
+ }
+]

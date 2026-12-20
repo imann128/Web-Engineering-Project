@@ -132,11 +132,9 @@ def update_finding_status(
     current_user: User = Depends(get_current_user),
 ):
     """
-    Permission rule (not in the SRS verbatim, made explicit here rather than
-    left ambiguous): the assignee (usually the Model Owner responding) or the
-    finding's creator (usually the Validator, closing it out) may change its
-    status. Anyone else gets 403: this is a judgment call, flagged rather
-    than silently assumed.
+    The assignee or the creator may move a finding between Open and In
+    remediation. Only the creator may resolve or reopen it, so an owner cannot
+    close a finding raised against their own model.
     """
     finding = db.get(Finding, finding_id)
     if finding is None:
@@ -148,6 +146,10 @@ def update_finding_status(
         )
 
     old_status = finding.status
+    closing_or_reopening = FindingStatus.RESOLVED in (old_status, payload.status)
+    if closing_or_reopening and current_user.id != finding.created_by:
+        raise HTTPException(status_code=403, detail="Only whoever raised the finding can resolve or reopen it")
+
     finding.status = payload.status
     if payload.status == FindingStatus.RESOLVED:
         finding.resolved_at = datetime.now(timezone.utc)

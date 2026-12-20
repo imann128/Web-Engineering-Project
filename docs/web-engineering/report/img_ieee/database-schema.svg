@@ -1,0 +1,278 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 820" font-family="Inter, Segoe UI, Arial, sans-serif"><title>ModelGuard database schema</title><rect width="1280" height="820" fill="#f7f2e0"/>
+<text x="640.0" y="42" text-anchor="middle" font-family="Lora, Georgia, serif" font-size="24" font-weight="600" fill="#5b0015">ModelGuard database schema (PostgreSQL)</text>
+<rect x="24" y="70" width="290" height="224" rx="10" fill="#fcf9ef" stroke="#5b0015" stroke-width="1.4"/>
+<path d="M24 80 a10 10 0 0 1 10 -10 h270 a10 10 0 0 1 10 10 v18 h-290 z" fill="#5b0015"/>
+<text x="36" y="90" font-size="13.5" font-weight="700" fill="#f7f2e0">users</text>
+<text x="34" y="116" font-size="10" font-weight="700" fill="#a3243b">PK</text>
+<text x="58" y="116" font-size="12" fill="#5b0015">id</text>
+<text x="304" y="116" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">uuid</text>
+<text x="58" y="134" font-size="12" fill="#5b0015">name</text>
+<text x="304" y="134" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">text</text>
+<text x="58" y="152" font-size="12" fill="#5b0015">email</text>
+<text x="304" y="152" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">text</text>
+<text x="58" y="170" font-size="12" fill="#5b0015">password_hash</text>
+<text x="304" y="170" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">text</text>
+<text x="58" y="188" font-size="12" fill="#5b0015">sso_subject</text>
+<text x="304" y="188" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">text</text>
+<text x="58" y="206" font-size="12" fill="#5b0015">totp_secret</text>
+<text x="304" y="206" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">text</text>
+<text x="58" y="224" font-size="12" fill="#5b0015">totp_enabled</text>
+<text x="304" y="224" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">boolean</text>
+<text x="58" y="242" font-size="12" fill="#5b0015">mfa_recovery_codes</text>
+<text x="304" y="242" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">text</text>
+<text x="58" y="260" font-size="12" fill="#5b0015">is_active</text>
+<text x="304" y="260" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">boolean</text>
+<text x="58" y="278" font-size="12" fill="#5b0015">created_at</text>
+<text x="304" y="278" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">datetime</text>
+<rect x="338" y="70" width="290" height="80" rx="10" fill="#fcf9ef" stroke="#5b0015" stroke-width="1.4"/>
+<path d="M338 80 a10 10 0 0 1 10 -10 h270 a10 10 0 0 1 10 10 v18 h-290 z" fill="#5b0015"/>
+<text x="350" y="90" font-size="13.5" font-weight="700" fill="#f7f2e0">roles</text>
+<text x="348" y="116" font-size="10" font-weight="700" fill="#a3243b">PK</text>
+<text x="372" y="116" font-size="12" fill="#5b0015">id</text>
+<text x="618" y="116" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">uuid</text>
+<text x="372" y="134" font-size="12" fill="#5b0015">name</text>
+<text x="618" y="134" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">text</text>
+<rect x="652" y="70" width="290" height="116" rx="10" fill="#fcf9ef" stroke="#5b0015" stroke-width="1.4"/>
+<path d="M652 80 a10 10 0 0 1 10 -10 h270 a10 10 0 0 1 10 10 v18 h-290 z" fill="#5b0015"/>
+<text x="664" y="90" font-size="13.5" font-weight="700" fill="#f7f2e0">user_roles</text>
+<text x="662" y="116" font-size="10" font-weight="700" fill="#a3243b">PK</text>
+<text x="686" y="116" font-size="12" fill="#5b0015">id</text>
+<text x="932" y="116" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">uuid</text>
+<text x="662" y="134" font-size="10" font-weight="700" fill="#2f5f8f">FK</text>
+<text x="686" y="134" font-size="12" fill="#5b0015">user_id</text>
+<text x="932" y="134" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">uuid → users</text>
+<text x="662" y="152" font-size="10" font-weight="700" fill="#2f5f8f">FK</text>
+<text x="686" y="152" font-size="12" fill="#5b0015">role_id</text>
+<text x="932" y="152" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">uuid → roles</text>
+<text x="686" y="170" font-size="12" fill="#5b0015">granted_at</text>
+<text x="932" y="170" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">datetime</text>
+<rect x="966" y="70" width="290" height="260" rx="10" fill="#fcf9ef" stroke="#5b0015" stroke-width="1.4"/>
+<path d="M966 80 a10 10 0 0 1 10 -10 h270 a10 10 0 0 1 10 10 v18 h-290 z" fill="#5b0015"/>
+<text x="978" y="90" font-size="13.5" font-weight="700" fill="#f7f2e0">models</text>
+<text x="976" y="116" font-size="10" font-weight="700" fill="#a3243b">PK</text>
+<text x="1000" y="116" font-size="12" fill="#5b0015">id</text>
+<text x="1246" y="116" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">uuid</text>
+<text x="1000" y="134" font-size="12" fill="#5b0015">name</text>
+<text x="1246" y="134" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">text</text>
+<text x="976" y="152" font-size="10" font-weight="700" fill="#2f5f8f">FK</text>
+<text x="1000" y="152" font-size="12" fill="#5b0015">owner_id</text>
+<text x="1246" y="152" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">uuid → users</text>
+<text x="976" y="170" font-size="10" font-weight="700" fill="#2f5f8f">FK</text>
+<text x="1000" y="170" font-size="12" fill="#5b0015">assigned_validator_id</text>
+<text x="1246" y="170" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">uuid → users</text>
+<text x="1000" y="188" font-size="12" fill="#5b0015">purpose</text>
+<text x="1246" y="188" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">text</text>
+<text x="1000" y="206" font-size="12" fill="#5b0015">methodology</text>
+<text x="1246" y="206" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">text</text>
+<text x="1000" y="224" font-size="12" fill="#5b0015">data_lineage</text>
+<text x="1246" y="224" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">text</text>
+<text x="1000" y="242" font-size="12" fill="#5b0015">tier</text>
+<text x="1246" y="242" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">text</text>
+<text x="1000" y="260" font-size="12" fill="#5b0015">tier_rationale</text>
+<text x="1246" y="260" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">text</text>
+<text x="1000" y="278" font-size="12" fill="#5b0015">status</text>
+<text x="1246" y="278" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">text</text>
+<text x="1000" y="296" font-size="12" fill="#5b0015">created_at</text>
+<text x="1246" y="296" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">datetime</text>
+<text x="1000" y="314" font-size="12" fill="#5b0015">updated_at</text>
+<text x="1246" y="314" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">datetime</text>
+<rect x="338" y="174" width="290" height="170" rx="10" fill="#fcf9ef" stroke="#5b0015" stroke-width="1.4"/>
+<path d="M338 184 a10 10 0 0 1 10 -10 h270 a10 10 0 0 1 10 10 v18 h-290 z" fill="#5b0015"/>
+<text x="350" y="194" font-size="13.5" font-weight="700" fill="#f7f2e0">workflow_transitions  (append-only)</text>
+<text x="348" y="220" font-size="10" font-weight="700" fill="#a3243b">PK</text>
+<text x="372" y="220" font-size="12" fill="#5b0015">id</text>
+<text x="618" y="220" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">uuid</text>
+<text x="348" y="238" font-size="10" font-weight="700" fill="#2f5f8f">FK</text>
+<text x="372" y="238" font-size="12" fill="#5b0015">model_id</text>
+<text x="618" y="238" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">uuid → models</text>
+<text x="348" y="256" font-size="10" font-weight="700" fill="#2f5f8f">FK</text>
+<text x="372" y="256" font-size="12" fill="#5b0015">actor_id</text>
+<text x="618" y="256" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">uuid → users</text>
+<text x="372" y="274" font-size="12" fill="#5b0015">from_state</text>
+<text x="618" y="274" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">text</text>
+<text x="372" y="292" font-size="12" fill="#5b0015">to_state</text>
+<text x="618" y="292" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">text</text>
+<text x="372" y="310" font-size="12" fill="#5b0015">note</text>
+<text x="618" y="310" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">text</text>
+<text x="372" y="328" font-size="12" fill="#5b0015">created_at</text>
+<text x="618" y="328" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">datetime</text>
+<rect x="652" y="210" width="290" height="206" rx="10" fill="#fcf9ef" stroke="#5b0015" stroke-width="1.4"/>
+<path d="M652 220 a10 10 0 0 1 10 -10 h270 a10 10 0 0 1 10 10 v18 h-290 z" fill="#5b0015"/>
+<text x="664" y="230" font-size="13.5" font-weight="700" fill="#f7f2e0">findings</text>
+<text x="662" y="256" font-size="10" font-weight="700" fill="#a3243b">PK</text>
+<text x="686" y="256" font-size="12" fill="#5b0015">id</text>
+<text x="932" y="256" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">uuid</text>
+<text x="662" y="274" font-size="10" font-weight="700" fill="#2f5f8f">FK</text>
+<text x="686" y="274" font-size="12" fill="#5b0015">model_id</text>
+<text x="932" y="274" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">uuid → models</text>
+<text x="686" y="292" font-size="12" fill="#5b0015">description</text>
+<text x="932" y="292" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">text</text>
+<text x="662" y="310" font-size="10" font-weight="700" fill="#2f5f8f">FK</text>
+<text x="686" y="310" font-size="12" fill="#5b0015">assigned_to</text>
+<text x="932" y="310" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">uuid → users</text>
+<text x="662" y="328" font-size="10" font-weight="700" fill="#2f5f8f">FK</text>
+<text x="686" y="328" font-size="12" fill="#5b0015">created_by</text>
+<text x="932" y="328" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">uuid → users</text>
+<text x="686" y="346" font-size="12" fill="#5b0015">status</text>
+<text x="932" y="346" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">text</text>
+<text x="686" y="364" font-size="12" fill="#5b0015">due_date</text>
+<text x="932" y="364" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">date</text>
+<text x="686" y="382" font-size="12" fill="#5b0015">created_at</text>
+<text x="932" y="382" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">datetime</text>
+<text x="686" y="400" font-size="12" fill="#5b0015">resolved_at</text>
+<text x="932" y="400" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">datetime</text>
+<rect x="24" y="318" width="290" height="170" rx="10" fill="#fcf9ef" stroke="#5b0015" stroke-width="1.4"/>
+<path d="M24 328 a10 10 0 0 1 10 -10 h270 a10 10 0 0 1 10 10 v18 h-290 z" fill="#5b0015"/>
+<text x="36" y="338" font-size="13.5" font-weight="700" fill="#f7f2e0">documents  (append-only)</text>
+<text x="34" y="364" font-size="10" font-weight="700" fill="#a3243b">PK</text>
+<text x="58" y="364" font-size="12" fill="#5b0015">id</text>
+<text x="304" y="364" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">uuid</text>
+<text x="58" y="382" font-size="12" fill="#5b0015">document_group_id</text>
+<text x="304" y="382" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">uuid</text>
+<text x="34" y="400" font-size="10" font-weight="700" fill="#2f5f8f">FK</text>
+<text x="58" y="400" font-size="12" fill="#5b0015">model_id</text>
+<text x="304" y="400" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">uuid → models</text>
+<text x="58" y="418" font-size="12" fill="#5b0015">file_ref</text>
+<text x="304" y="418" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">text</text>
+<text x="58" y="436" font-size="12" fill="#5b0015">version_note</text>
+<text x="304" y="436" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">text</text>
+<text x="34" y="454" font-size="10" font-weight="700" fill="#2f5f8f">FK</text>
+<text x="58" y="454" font-size="12" fill="#5b0015">uploaded_by</text>
+<text x="304" y="454" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">uuid → users</text>
+<text x="58" y="472" font-size="12" fill="#5b0015">created_at</text>
+<text x="304" y="472" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">datetime</text>
+<rect x="966" y="354" width="290" height="152" rx="10" fill="#fcf9ef" stroke="#5b0015" stroke-width="1.4"/>
+<path d="M966 364 a10 10 0 0 1 10 -10 h270 a10 10 0 0 1 10 10 v18 h-290 z" fill="#5b0015"/>
+<text x="978" y="374" font-size="13.5" font-weight="700" fill="#f7f2e0">metrics</text>
+<text x="976" y="400" font-size="10" font-weight="700" fill="#a3243b">PK</text>
+<text x="1000" y="400" font-size="12" fill="#5b0015">id</text>
+<text x="1246" y="400" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">uuid</text>
+<text x="976" y="418" font-size="10" font-weight="700" fill="#2f5f8f">FK</text>
+<text x="1000" y="418" font-size="12" fill="#5b0015">model_id</text>
+<text x="1246" y="418" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">uuid → models</text>
+<text x="1000" y="436" font-size="12" fill="#5b0015">metric_type</text>
+<text x="1246" y="436" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">text</text>
+<text x="1000" y="454" font-size="12" fill="#5b0015">value</text>
+<text x="1246" y="454" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">float</text>
+<text x="1000" y="472" font-size="12" fill="#5b0015">details</text>
+<text x="1246" y="472" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">json</text>
+<text x="1000" y="490" font-size="12" fill="#5b0015">computed_at</text>
+<text x="1246" y="490" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">datetime</text>
+<rect x="338" y="368" width="290" height="152" rx="10" fill="#fcf9ef" stroke="#5b0015" stroke-width="1.4"/>
+<path d="M338 378 a10 10 0 0 1 10 -10 h270 a10 10 0 0 1 10 10 v18 h-290 z" fill="#5b0015"/>
+<text x="350" y="388" font-size="13.5" font-weight="700" fill="#f7f2e0">drift_thresholds</text>
+<text x="348" y="414" font-size="10" font-weight="700" fill="#a3243b">PK</text>
+<text x="372" y="414" font-size="12" fill="#5b0015">id</text>
+<text x="618" y="414" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">uuid</text>
+<text x="348" y="432" font-size="10" font-weight="700" fill="#2f5f8f">FK</text>
+<text x="372" y="432" font-size="12" fill="#5b0015">model_id</text>
+<text x="618" y="432" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">uuid → models</text>
+<text x="372" y="450" font-size="12" fill="#5b0015">metric_type</text>
+<text x="618" y="450" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">text</text>
+<text x="372" y="468" font-size="12" fill="#5b0015">threshold</text>
+<text x="618" y="468" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">float</text>
+<text x="372" y="486" font-size="12" fill="#5b0015">rationale</text>
+<text x="618" y="486" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">text</text>
+<text x="372" y="504" font-size="12" fill="#5b0015">updated_at</text>
+<text x="618" y="504" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">datetime</text>
+<rect x="652" y="440" width="290" height="224" rx="10" fill="#fcf9ef" stroke="#5b0015" stroke-width="1.4"/>
+<path d="M652 450 a10 10 0 0 1 10 -10 h270 a10 10 0 0 1 10 10 v18 h-290 z" fill="#5b0015"/>
+<text x="664" y="460" font-size="13.5" font-weight="700" fill="#f7f2e0">audit_log  (append-only)</text>
+<text x="662" y="486" font-size="10" font-weight="700" fill="#a3243b">PK</text>
+<text x="686" y="486" font-size="12" fill="#5b0015">id</text>
+<text x="932" y="486" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">uuid</text>
+<text x="662" y="504" font-size="10" font-weight="700" fill="#2f5f8f">FK</text>
+<text x="686" y="504" font-size="12" fill="#5b0015">actor_id</text>
+<text x="932" y="504" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">uuid → users</text>
+<text x="686" y="522" font-size="12" fill="#5b0015">action</text>
+<text x="932" y="522" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">text</text>
+<text x="686" y="540" font-size="12" fill="#5b0015">target_type</text>
+<text x="932" y="540" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">text</text>
+<text x="686" y="558" font-size="12" fill="#5b0015">target_id</text>
+<text x="932" y="558" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">uuid</text>
+<text x="686" y="576" font-size="12" fill="#5b0015">payload</text>
+<text x="932" y="576" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">json</text>
+<text x="686" y="594" font-size="12" fill="#5b0015">seq</text>
+<text x="932" y="594" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">bigint</text>
+<text x="686" y="612" font-size="12" fill="#5b0015">prev_hash</text>
+<text x="932" y="612" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">text</text>
+<text x="686" y="630" font-size="12" fill="#5b0015">entry_hash</text>
+<text x="932" y="630" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">text</text>
+<text x="686" y="648" font-size="12" fill="#5b0015">created_at</text>
+<text x="932" y="648" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">datetime</text>
+<rect x="24" y="512" width="290" height="152" rx="10" fill="#fcf9ef" stroke="#5b0015" stroke-width="1.4"/>
+<path d="M24 522 a10 10 0 0 1 10 -10 h270 a10 10 0 0 1 10 10 v18 h-290 z" fill="#5b0015"/>
+<text x="36" y="532" font-size="13.5" font-weight="700" fill="#f7f2e0">notifications</text>
+<text x="34" y="558" font-size="10" font-weight="700" fill="#a3243b">PK</text>
+<text x="58" y="558" font-size="12" fill="#5b0015">id</text>
+<text x="304" y="558" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">uuid</text>
+<text x="34" y="576" font-size="10" font-weight="700" fill="#2f5f8f">FK</text>
+<text x="58" y="576" font-size="12" fill="#5b0015">user_id</text>
+<text x="304" y="576" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">uuid → users</text>
+<text x="58" y="594" font-size="12" fill="#5b0015">type</text>
+<text x="304" y="594" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">text</text>
+<text x="58" y="612" font-size="12" fill="#5b0015">payload</text>
+<text x="304" y="612" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">json</text>
+<text x="58" y="630" font-size="12" fill="#5b0015">read_at</text>
+<text x="304" y="630" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">datetime</text>
+<text x="58" y="648" font-size="12" fill="#5b0015">created_at</text>
+<text x="304" y="648" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">datetime</text>
+<rect x="966" y="530" width="290" height="188" rx="10" fill="#fcf9ef" stroke="#5b0015" stroke-width="1.4"/>
+<path d="M966 540 a10 10 0 0 1 10 -10 h270 a10 10 0 0 1 10 10 v18 h-290 z" fill="#5b0015"/>
+<text x="978" y="550" font-size="13.5" font-weight="700" fill="#f7f2e0">contact_requests</text>
+<text x="976" y="576" font-size="10" font-weight="700" fill="#a3243b">PK</text>
+<text x="1000" y="576" font-size="12" fill="#5b0015">id</text>
+<text x="1246" y="576" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">uuid</text>
+<text x="1000" y="594" font-size="12" fill="#5b0015">name</text>
+<text x="1246" y="594" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">text</text>
+<text x="1000" y="612" font-size="12" fill="#5b0015">email</text>
+<text x="1246" y="612" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">text</text>
+<text x="1000" y="630" font-size="12" fill="#5b0015">organisation</text>
+<text x="1246" y="630" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">text</text>
+<text x="1000" y="648" font-size="12" fill="#5b0015">role</text>
+<text x="1246" y="648" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">text</text>
+<text x="1000" y="666" font-size="12" fill="#5b0015">message</text>
+<text x="1246" y="666" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">text</text>
+<text x="1000" y="684" font-size="12" fill="#5b0015">handled</text>
+<text x="1246" y="684" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">boolean</text>
+<text x="1000" y="702" font-size="12" fill="#5b0015">created_at</text>
+<text x="1246" y="702" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">datetime</text>
+<rect x="338" y="544" width="290" height="170" rx="10" fill="#fcf9ef" stroke="#5b0015" stroke-width="1.4"/>
+<path d="M338 554 a10 10 0 0 1 10 -10 h270 a10 10 0 0 1 10 10 v18 h-290 z" fill="#5b0015"/>
+<text x="350" y="564" font-size="13.5" font-weight="700" fill="#f7f2e0">regulatory_mappings</text>
+<text x="348" y="590" font-size="10" font-weight="700" fill="#a3243b">PK</text>
+<text x="372" y="590" font-size="12" fill="#5b0015">id</text>
+<text x="618" y="590" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">uuid</text>
+<text x="372" y="608" font-size="12" fill="#5b0015">feature_or_control</text>
+<text x="618" y="608" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">text</text>
+<text x="372" y="626" font-size="12" fill="#5b0015">clause_reference</text>
+<text x="618" y="626" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">text</text>
+<text x="372" y="644" font-size="12" fill="#5b0015">source_standard</text>
+<text x="618" y="644" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">text</text>
+<text x="372" y="662" font-size="12" fill="#5b0015">theme_description</text>
+<text x="618" y="662" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">text</text>
+<text x="372" y="680" font-size="12" fill="#5b0015">is_illustrative</text>
+<text x="618" y="680" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">boolean</text>
+<text x="372" y="698" font-size="12" fill="#5b0015">created_at</text>
+<text x="618" y="698" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">datetime</text>
+<rect x="24" y="688" width="290" height="98" rx="10" fill="#fcf9ef" stroke="#5b0015" stroke-width="1.4"/>
+<path d="M24 698 a10 10 0 0 1 10 -10 h270 a10 10 0 0 1 10 10 v18 h-290 z" fill="#5b0015"/>
+<text x="36" y="708" font-size="13.5" font-weight="700" fill="#f7f2e0">system_settings</text>
+<text x="34" y="734" font-size="10" font-weight="700" fill="#a3243b">PK</text>
+<text x="58" y="734" font-size="12" fill="#5b0015">key</text>
+<text x="304" y="734" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">text</text>
+<text x="58" y="752" font-size="12" fill="#5b0015">value</text>
+<text x="304" y="752" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">text</text>
+<text x="58" y="770" font-size="12" fill="#5b0015">updated_at</text>
+<text x="304" y="770" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">datetime</text>
+<rect x="652" y="688" width="290" height="98" rx="10" fill="#fcf9ef" stroke="#5b0015" stroke-width="1.4"/>
+<path d="M652 698 a10 10 0 0 1 10 -10 h270 a10 10 0 0 1 10 10 v18 h-290 z" fill="#5b0015"/>
+<text x="664" y="708" font-size="13.5" font-weight="700" fill="#f7f2e0">rate_limit_hits</text>
+<text x="662" y="734" font-size="10" font-weight="700" fill="#a3243b">PK</text>
+<text x="686" y="734" font-size="12" fill="#5b0015">id</text>
+<text x="932" y="734" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">uuid</text>
+<text x="686" y="752" font-size="12" fill="#5b0015">key</text>
+<text x="932" y="752" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">text</text>
+<text x="686" y="770" font-size="12" fill="#5b0015">hit_at</text>
+<text x="932" y="770" font-size="11" text-anchor="end" fill="#6e4a52" font-family="IBM Plex Mono, Consolas, monospace">datetime</text>
+</svg>
