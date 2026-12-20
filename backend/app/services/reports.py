@@ -16,14 +16,15 @@ from datetime import datetime, timezone
 from xml.sax.saxutils import escape
 
 from openpyxl import Workbook
+from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 from openpyxl.styles import Font, PatternFill
 from openpyxl.utils import get_column_letter
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter
-from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
-from sqlalchemy import func, select
+from sqlalchemy import String, cast, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.models.audit import AuditLog
@@ -58,8 +59,7 @@ def generate_model_audit_package_pdf(db: Session, model: ModelRecord) -> bytes:
     # ReportLab's Paragraph parses its text as mini-XML markup, so a model
     # name such as "Credit <b>Score" or "Model <v2" would raise a parse error
     # and turn the whole download into a 500. User-entered text is escaped
-    # before it goes into a Paragraph. (Table cells take plain strings and
-    # are not parsed, so they need no escaping.)
+    # before it goes into a Paragraph. (_make_table does the same for cells.)
     story.append(Paragraph(f"Model Audit Package: {escape(model.name)}", styles["Title"]))
     story.append(
         Paragraph(
@@ -149,7 +149,14 @@ def generate_model_audit_package_pdf(db: Session, model: ModelRecord) -> bytes:
     audit_entries = list(
         db.scalars(
             select(AuditLog)
-            .where(AuditLog.target_type == "model", AuditLog.target_id == model.id)
+            # Same scope as the model's Audit trail tab: the model, its findings and documents.
+            .where(
+                or_(
+                    AuditLog.target_id == model.id,
+                    AuditLog.target_id.in_(select(Finding.id).where(Finding.model_id == model.id)),
+                    cast(AuditLog.payload, String).contains(str(model.id)),
+                )
+            )
             .order_by(AuditLog.created_at)
         )
     )
@@ -161,20 +168,30 @@ def generate_model_audit_package_pdf(db: Session, model: ModelRecord) -> bytes:
             )
         story.append(_make_table(rows, col_widths=[1.5 * inch, 3 * inch, 2 * inch]))
     else:
-        story.append(Paragraph("No audit entries directly targeting this model.", styles["Normal"]))
+        story.append(Paragraph("No audit entries for this model.", styles["Normal"]))
 
     doc.build(story)
     return buffer.getvalue()
 
 
+_CELL = ParagraphStyle("cell", fontName="Helvetica", fontSize=8, leading=10)
+_HEAD = ParagraphStyle("head", parent=_CELL, textColor=colors.white)
+
+
 def _make_table(rows: list[list[str]], col_widths: list[float]) -> Table:
-    table = Table(rows, colWidths=col_widths, repeatRows=1)
+    # Paragraphs wrap long text inside the column. Cell text is user input, so it
+    # is escaped: ReportLab would otherwise read it as markup (including <img>).
+    wrapped = [
+        [Paragraph(escape(str(value)).replace("\n", "<br/>"), _HEAD if i == 0 else _CELL) for value in row]
+        for i, row in enumerate(rows)
+    ]
+    # splitInRow: a 5000-character finding is taller than one page, which would
+    # otherwise raise a LayoutError and fail the whole download.
+    table = Table(wrapped, colWidths=col_widths, repeatRows=1, splitInRow=1)
     table.setStyle(
         TableStyle(
             [
                 ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1e293b")),
-                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-                ("FONTSIZE", (0, 0), (-1, -1), 8),
                 ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e1")),
                 ("VALIGN", (0, 0), (-1, -1), "TOP"),
                 ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f8fafc")]),
@@ -231,7 +248,7 @@ def generate_portfolio_summary_xlsx(db: Session) -> bytes:
         )
         ws.append(
             [
-                model.name,
+                ILLEGAL_CHARACTERS_RE.sub("", model.name),
                 _user_label(db, model.owner_id),
                 _user_label(db, model.assigned_validator_id),
                 model.tier.value.replace("_", " ").upper(),

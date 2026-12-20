@@ -1,11 +1,11 @@
 # Testing
 
 Final Presentation, part E. Three layers of tests, all run on
-17 December 2026 against the current code:
+17 December 2026; back-end and component tests rerun on 20 December:
 
 | Layer | Tool | Tests | Result | How to run |
 |---|---|---|---|---|
-| Back-end unit and API tests | pytest, against a real PostgreSQL database | 116 | 116 passed | `cd backend && pytest` |
+| Back-end unit and API tests | pytest, against a real PostgreSQL database | 148 | 148 passed | `cd backend && pytest` |
 | Front-end component tests | Vitest + React Testing Library | 35 | 35 passed | `cd frontend && npm test` |
 | End-to-end browser flows (T1–T36) | Playwright driving Chrome against the built app and a live API | 36 | 36 passed | see the README's *Testing* section |
 

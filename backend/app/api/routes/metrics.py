@@ -13,7 +13,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_user, require_roles
+from app.api.deps import ensure_can_write_model, get_current_user, require_roles
 from app.api.pagination import Pagination, pagination_params
 from app.db.session import get_db
 from app.models.drift_threshold import DriftThreshold
@@ -35,6 +35,14 @@ from app.services.audit import write_audit_log
 from app.services.drift import check_and_alert, resolve_effective_thresholds_bulk
 
 router = APIRouter(tags=["metrics"])
+
+
+# Who may submit monitoring data. Auditor and Admin are read-only for model data.
+_can_ingest = require_roles(RoleName.MODEL_OWNER, RoleName.VALIDATOR, RoleName.MRM_COMMITTEE)
+
+
+def _require_ingest_access(db: Session, model_id: uuid.UUID, user: User) -> None:
+    ensure_can_write_model(_get_model_or_404(db, model_id), user)
 
 
 def _get_model_or_404(db: Session, model_id: uuid.UUID) -> ModelRecord:
@@ -65,10 +73,10 @@ def ingest_classifier_metrics(
     model_id: uuid.UUID,
     payload: ClassifierMetricRequest,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(_can_ingest),
 ):
     """Computes and stores AUC/GINI/KS from one (y_true, y_score) dataset."""
-    _get_model_or_404(db, model_id)
+    _require_ingest_access(db, model_id, current_user)
     _require_finite("y_score", payload.y_score)
     computed: dict[MetricType, tuple[float, dict | None]] = {}
 
@@ -108,9 +116,9 @@ def ingest_backtest_metric(
     model_id: uuid.UUID,
     payload: BacktestMetricRequest,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(_can_ingest),
 ):
-    _get_model_or_404(db, model_id)
+    _require_ingest_access(db, model_id, current_user)
     _require_finite("y_pred_proba", payload.y_pred_proba)
     try:
         value = metrics_service.compute_backtest_brier(payload.y_true, payload.y_pred_proba)
@@ -138,9 +146,9 @@ def ingest_psi_metric(
     model_id: uuid.UUID,
     payload: PsiMetricRequest,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(_can_ingest),
 ):
-    _get_model_or_404(db, model_id)
+    _require_ingest_access(db, model_id, current_user)
     _require_finite("expected", payload.expected)
     _require_finite("actual", payload.actual)
     try:
